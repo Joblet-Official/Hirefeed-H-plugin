@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hirefeed Opportunities</title>
+  <style>
+    /* Colours taken from hirefeed.co.in/styles.css, light theme. */
+    :root {
+      color-scheme: light;
+      --hf-bg: #FBFBFC;
+      --hf-bone: #0A0908;
+      --hf-bone-dim: #3A3A3F;
+      --hf-gray: #6E6E76;
+      --hf-line: rgba(15, 16, 22, 0.08);
+      --hf-line-2: rgba(15, 16, 22, 0.14);
+      --hf-sodium: #E55E00;
+      --hf-sodium-dim: #C75300;
+      --hf-sodium-tint: rgba(255, 106, 0, 0.08);
+      --hf-sodium-line: rgba(255, 106, 0, 0.32);
+      --hf-sodium-shadow: rgba(255, 106, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: transparent;
+      color: var(--hf-bone);
+      font-family: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 8px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      align-items: center;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .result-count {
+      background: var(--hf-sodium-tint);
+      border: 1px solid var(--hf-sodium-line);
+      border-radius: 999px;
+      color: var(--hf-sodium);
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      text-align: center;
+    }
+
+    .carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: 4px 0 16px;
+      scroll-snap-type: x mandatory;
+      scrollbar-color: var(--hf-sodium) transparent;
+      scrollbar-width: thin;
+    }
+
+    .carousel:focus-visible {
+      outline: 3px solid var(--hf-sodium-line);
+      outline-offset: 2px;
+    }
+
+    .carousel::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .carousel::-webkit-scrollbar-thumb {
+      background: var(--hf-sodium);
+      border-radius: 10px;
+    }
+
+    .job-card {
+      background: var(--hf-bg);
+      border: 1px solid var(--hf-line-2);
+      border-radius: 14px;
+      display: flex;
+      flex: 0 0 100%;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      padding: 20px 18px 18px;
+      position: relative;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      transition: border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+      width: 100%;
+    }
+
+    .job-card::before {
+      background: var(--hf-sodium);
+      content: "";
+      height: 3px;
+      left: 0;
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+
+    .job-card:hover {
+      background: linear-gradient(180deg, rgba(255, 106, 0, 0.03), rgba(255, 106, 0, 0.008)), var(--hf-bg);
+      border-color: var(--hf-sodium-line);
+      transform: translateY(-2px);
+    }
+
+    /* A single result has nothing to page through, so the scroll container and
+       its snap behaviour are switched off rather than left announcing an
+       affordance that is not there. */
+    .carousel.is-single {
+      overflow-x: visible;
+      scroll-snap-type: none;
+    }
+
+    .job-summary {
+      color: var(--hf-bone-dim);
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .job-tag {
+      background: var(--hf-sodium-tint);
+      border: 1px solid var(--hf-sodium-line);
+      border-radius: 999px;
+      color: var(--hf-sodium);
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      padding: 3px 9px;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .job-title {
+      color: var(--hf-bone);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.012em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .job-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meta-row {
+      align-items: flex-start;
+      color: var(--hf-gray);
+      display: flex;
+      font-size: 13px;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .meta-icon {
+      flex-shrink: 0;
+    }
+
+    .meta-value {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-value strong {
+      color: var(--hf-sodium);
+      font-weight: 600;
+    }
+
+    .apply-btn {
+      align-items: center;
+      background: var(--hf-sodium);
+      border: 1px solid var(--hf-sodium);
+      border-radius: 999px;
+      box-shadow: 0 6px 22px var(--hf-sodium-shadow);
+      color: var(--hf-bg);
+      cursor: pointer;
+      display: flex;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      justify-content: center;
+      margin-top: auto;
+      min-height: 44px;
+      padding: 12px 22px;
+      text-align: center;
+      transition: background 0.2s ease, box-shadow 0.25s ease;
+      width: 100%;
+    }
+
+    .apply-btn:hover,
+    .apply-btn:focus-visible {
+      background: var(--hf-sodium-dim);
+      border-color: var(--hf-sodium-dim);
+    }
+
+    .apply-btn:focus-visible {
+      outline: 3px solid var(--hf-sodium-line);
+      outline-offset: 2px;
+    }
+
+    .apply-btn:disabled,
+    .apply-btn[aria-disabled="true"] {
+      background: transparent;
+      border-color: var(--hf-line-2);
+      box-shadow: none;
+      color: var(--hf-gray);
+      cursor: not-allowed;
+    }
+
+    .apply-btn[aria-busy="true"] {
+      cursor: progress;
+    }
+
+    .loading-state,
+    .empty-state {
+      background: var(--hf-bg);
+      border: 1px solid var(--hf-line-2);
+      border-radius: 14px;
+      color: var(--hf-gray);
+      font-size: 15px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .spinner {
+      animation: spin 0.7s linear infinite;
+      border: 3px solid var(--hf-sodium-line);
+      border-radius: 50%;
+      border-top-color: var(--hf-sodium);
+      height: 32px;
+      margin: 0 auto 16px;
+      width: 32px;
+    }
+
+    .sr-only {
+      border: 0;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      padding: 0;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .job-card,
+      .apply-btn,
+      .spinner {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .job-card::before {
+        background: Highlight;
+      }
+
+      .job-tag,
+      .result-count {
+        background: Canvas;
+        border-color: ButtonText;
+        color: CanvasText;
+      }
+
+      .apply-btn:not(:disabled) {
+        background: ButtonFace;
+        border-color: ButtonText;
+        color: ButtonText;
+      }
+
+      .apply-btn:not(:disabled):hover,
+      .apply-btn:not(:disabled):focus-visible {
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="root" aria-busy="true" aria-live="polite">
+    <div class="loading-state">
+      <div class="spinner" aria-hidden="true"></div>
+      Loading Hirefeed opportunities...
+    </div>
+  </main>
+
+  <script>
+    const root = document.getElementById("root");
+    const MAX_VISIBLE_CARDS = 8;
+    const MAX_URL_CHARACTERS = 4096;
+    const ALLOWED_APPLY_ORIGIN = "https://hirefeed.co.in";
+    const ALLOWED_APPLY_PATH = "/apply";
+    const MCP_APPS_PROTOCOL_VERSION = "2026-01-26";
+    const HOST_REQUEST_TIMEOUT_MS = 10000;
+    const pendingHostRequests = new Map();
+    let nextHostRequestId = 1;
+
+    function setWidgetSurfaceHidden(hidden) {
+      root.hidden = hidden;
+      for (const element of [document.documentElement, document.body]) {
+        if (!element?.style) continue;
+        element.style.height = hidden ? "0" : "";
+        element.style.minHeight = hidden ? "0" : "";
+        element.style.overflow = hidden ? "hidden" : "";
+      }
+      if (document.body?.style) document.body.style.padding = hidden ? "0" : "";
+    }
+
+    function dismissNoResults() {
+      root.innerHTML = "";
+      root.setAttribute("aria-busy", "false");
+      setWidgetSurfaceHidden(true);
+
+      try {
+        const closeRequest = window.openai?.requestClose?.();
+        if (closeRequest && typeof closeRequest.catch === "function") {
+          closeRequest.catch(() => {});
+        }
+      } catch {
+        // The zero-height surface remains hidden if the host cannot close it.
+      }
+    }
+
+    function unwrap(payload) {
+      if (!payload || typeof payload !== "object") return null;
+      const toolOutput = payload.structuredContent || payload;
+      return toolOutput?.type === "application/json" && toolOutput?.data
+        ? toolOutput.data
+        : toolOutput;
+    }
+
+    function renderJobs(payload) {
+      setWidgetSurfaceHidden(false);
+
+      if (payload?.isError) {
+        renderState("Hirefeed could not complete this search. Try a role, skill, or keyword.");
+        return;
+      }
+
+      const data = unwrap(payload);
+      if (!data || typeof data !== "object" || typeof data.status !== "string") {
+        renderState("Unable to display Hirefeed opportunities right now.");
+        return;
+      }
+
+      if (data.status === "no_results") {
+        dismissNoResults();
+        return;
+      }
+
+      if (data.status !== "ok" || !Array.isArray(data.jobs)) {
+        renderState("Hirefeed opportunities are temporarily unavailable. Please try again shortly.");
+        return;
+      }
+
+      const validJobObjects = data.jobs.filter((job) => job && typeof job === "object");
+      if (validJobObjects.length === 0) {
+        renderState("Unable to display Hirefeed opportunities right now.");
+        return;
+      }
+
+      const visibleJobs = validJobObjects.slice(0, MAX_VISIBLE_CARDS);
+      const declaredTotal = Number.isSafeInteger(data.totalResults) && data.totalResults >= 0
+        ? data.totalResults
+        : validJobObjects.length;
+      const total = Math.max(visibleJobs.length, declaredTotal);
+
+      // Every card spans the full width and the carousel pages one listing at a
+      // time, so each card has room for its summary.
+      const singleResult = visibleJobs.length === 1;
+
+      const cards = visibleJobs.map((job) => {
+        const safeUrl = toAllowedApplicationUrl(job.applicationUrl);
+        const title = job.title || "Open role";
+        const tag = [job.category, job.tier].filter(Boolean).join(" · ") || "Hirefeed opportunity";
+        const location = job.location || "";
+        const pay = [job.pay, job.payNote].filter(Boolean);
+        const schedule = [job.schedule, job.contractType].filter(Boolean).join(" · ");
+        const summary = typeof job.description === "string" ? job.description.trim() : "";
+
+        return `
+          <article class="job-card">
+            <div class="job-tag">${escapeHtml(tag)}</div>
+            <h3 class="job-title">${escapeHtml(title)}</h3>
+            <div class="job-meta">
+              ${location ? `<div class="meta-row">
+                <span class="meta-icon" aria-hidden="true">📍</span>
+                <span class="meta-value">${escapeHtml(location)}</span>
+              </div>` : ""}
+              ${pay.length ? `<div class="meta-row">
+                <span class="meta-icon" aria-hidden="true">💰</span>
+                <span class="meta-value"><strong>${escapeHtml(pay[0])}</strong>${pay[1] ? ` · ${escapeHtml(pay[1])}` : ""}</span>
+              </div>` : ""}
+              ${schedule ? `<div class="meta-row">
+                <span class="meta-icon" aria-hidden="true">🕒</span>
+                <span class="meta-value">${escapeHtml(schedule)}</span>
+              </div>` : ""}
+            </div>
+            ${summary ? `<p class="job-summary">${escapeHtml(summary)}</p>` : ""}
+            ${safeUrl
+              ? `<button type="button" data-url="${escapeHtml(safeUrl)}" class="apply-btn" aria-label="View and apply for ${escapeHtml(title)}">View &amp; Apply →</button>`
+              : '<button type="button" class="apply-btn" disabled aria-disabled="true">Application unavailable</button>'}
+          </article>`;
+      }).join("");
+
+      const countLabel = `Showing ${visibleJobs.length} of ${total} ${total === 1 ? "result" : "results"}`;
+      root.innerHTML = `
+        <div class="header">
+          <div class="result-count" role="status">${escapeHtml(countLabel)}</div>
+        </div>
+        ${singleResult ? "" : `<p id="carousel-instructions" class="sr-only">Showing one opportunity at a time. Use the left and right arrow keys to move through them.</p>`}
+        <section class="carousel${singleResult ? " is-single" : ""}" ${singleResult
+          ? `aria-label="${escapeHtml(countLabel)}"`
+          : `role="region" tabindex="0" aria-describedby="carousel-instructions" aria-label="${escapeHtml(countLabel)} in the opportunities carousel"`}>
+          ${cards}
+        </section>
+        <p id="navigation-status" class="sr-only" aria-live="polite"></p>`;
+      root.setAttribute("aria-busy", "false");
+      if (!singleResult) setupCarouselKeyboard();
+    }
+
+    function renderState(message) {
+      setWidgetSurfaceHidden(false);
+      root.innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
+      root.setAttribute("aria-busy", "false");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function toAllowedApplicationUrl(value) {
+      if (typeof value !== "string") return "";
+      if (
+        !value ||
+        value !== value.trim() ||
+        value.length > MAX_URL_CHARACTERS ||
+        /[\u0000-\u001f\u007f\s]/.test(value)
+      ) return "";
+
+      try {
+        const url = new URL(value);
+        if (
+          url.protocol !== "https:" ||
+          url.username ||
+          url.password ||
+          url.origin !== ALLOWED_APPLY_ORIGIN ||
+          url.pathname !== ALLOWED_APPLY_PATH
+        ) return "";
+        return url.href;
+      } catch {
+        return "";
+      }
+    }
+
+    async function openExternalUrl(url) {
+      const safeUrl = toAllowedApplicationUrl(url);
+      if (!safeUrl) return false;
+
+      try {
+        if (typeof window.openai?.openExternal === "function") {
+          await window.openai.openExternal({ href: safeUrl });
+          return true;
+        }
+        if (hasHostWindow()) {
+          const result = await requestHost("ui/open-link", { url: safeUrl });
+          return !result?.isError;
+        }
+        window.open(safeUrl, "_blank", "noopener,noreferrer");
+        return true;
+      } catch (error) {
+        console.warn("The application link could not be opened through the ChatGPT bridge.", error);
+        return false;
+      }
+    }
+
+    root.addEventListener("click", async (event) => {
+      const button = event.target?.closest?.("button[data-url]");
+      if (!button || button.disabled) return;
+
+      const originalLabel = button.textContent;
+      const status = root.querySelector("#navigation-status");
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = "Opening…";
+      if (status) status.textContent = "";
+
+      const opened = await openExternalUrl(button.getAttribute("data-url"));
+
+      if (button.isConnected !== false) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        button.textContent = originalLabel;
+      }
+      if (!opened && status) {
+        status.textContent = "The application link could not be opened. Please try again.";
+      }
+    });
+
+    function setupCarouselKeyboard() {
+      const carousel = root.querySelector(".carousel");
+      if (!carousel) return;
+
+      carousel.addEventListener("keydown", (event) => {
+        if (event.target !== carousel) return;
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+
+        event.preventDefault();
+        const firstCard = carousel.querySelector(".job-card");
+        const styles = getComputedStyle(carousel);
+        const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+        const step = firstCard ? firstCard.getBoundingClientRect().width + gap : carousel.clientWidth;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+        if (event.key === "Home") {
+          carousel.scrollTo({ left: 0, behavior });
+        } else if (event.key === "End") {
+          carousel.scrollTo({ left: carousel.scrollWidth - carousel.clientWidth, behavior });
+        } else {
+          carousel.scrollBy({ left: event.key === "ArrowRight" ? step : -step, behavior });
+        }
+      });
+    }
+
+    function hasHostWindow() {
+      return Boolean(window.parent) && window.parent !== window;
+    }
+
+    function sendToHost(message) {
+      window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+    }
+
+    function requestHost(method, params) {
+      if (!hasHostWindow()) return Promise.reject(new Error("No host window is available."));
+
+      return new Promise((resolve, reject) => {
+        const id = nextHostRequestId++;
+        const timeoutId = setTimeout(() => {
+          pendingHostRequests.delete(id);
+          reject(new Error(`${method} timed out.`));
+        }, HOST_REQUEST_TIMEOUT_MS);
+        pendingHostRequests.set(id, { resolve, reject, timeoutId });
+        sendToHost({ id, method, params });
+      });
+    }
+
+    function handleHostResponse(message) {
+      const pending = pendingHostRequests.get(message.id);
+      if (!pending) return;
+
+      pendingHostRequests.delete(message.id);
+      clearTimeout(pending.timeoutId);
+      if (message.error) {
+        pending.reject(new Error(message.error.message || "The host rejected the request."));
+      } else {
+        pending.resolve(message.result);
+      }
+    }
+
+    function handleHostRequest(message) {
+      if (message.method === "ping" || message.method === "ui/resource-teardown") {
+        sendToHost({ id: message.id, result: {} });
+      } else {
+        sendToHost({ id: message.id, error: { code: -32601, message: `Method not found: ${message.method}` } });
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+      const message = event.data;
+      if (!message || message.jsonrpc !== "2.0") return;
+
+      if (message.method === undefined) {
+        handleHostResponse(message);
+      } else if (message.id !== undefined) {
+        handleHostRequest(message);
+      } else if (message.method === "ui/notifications/tool-result") {
+        renderJobs(message.params);
+      } else if (message.method === "ui/notifications/tool-cancelled") {
+        renderState("The job search was cancelled.");
+      }
+    });
+
+    function startSizeReporting() {
+      if (typeof ResizeObserver !== "function") return;
+
+      let lastHeight = null;
+      new ResizeObserver(() => {
+        const height = Math.ceil(document.body.getBoundingClientRect().height);
+        if (height === lastHeight) return;
+        lastHeight = height;
+        sendToHost({ method: "ui/notifications/size-changed", params: { height } });
+      }).observe(document.body);
+    }
+
+    // ChatGPT delivers no tool data to an MCP App until this handshake completes,
+    // and shows a timeout error if it has not finished within five seconds.
+    async function connectToHost() {
+      if (!hasHostWindow()) return;
+
+      try {
+        await requestHost("ui/initialize", {
+          appInfo: { name: "hirefeed-opportunities-cards", version: "1.0.0" },
+          appCapabilities: {},
+          protocolVersion: MCP_APPS_PROTOCOL_VERSION,
+        });
+        sendToHost({ method: "ui/notifications/initialized", params: {} });
+        startSizeReporting();
+      } catch (error) {
+        console.warn("The MCP Apps connection could not be established.", error);
+      }
+    }
+
+    window.addEventListener("openai:set_globals", (event) => {
+      const globals = event.detail?.globals;
+      if (globals?.toolOutput) renderJobs(globals.toolOutput);
+    });
+
+    if (window.openai?.toolOutput) renderJobs(window.openai.toolOutput);
+
+    connectToHost();
+  </script>
+</body>
+</html>

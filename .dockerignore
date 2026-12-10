@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+.DS_Store
+node_modules
+npm-debug.log*
+coverage
+test
+README.md
+render.yaml

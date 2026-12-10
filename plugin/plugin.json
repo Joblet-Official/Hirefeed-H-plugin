@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hirefeed-opportunities",
+  "version": "1.0.0",
+  "description": "Search Hirefeed's catalog of remote, worldwide AI-training contractor roles.",
+  "author": {
+    "name": "Joveo, Inc."
+  },
+  "homepage": "https://www.joveo.com/ai-job-search-chatgpt/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Hirefeed Opportunities",
+        "shortDescription": "Search Hirefeed AI jobs",
+        "longDescription": "Search and compare Hirefeed's catalog of remote, worldwide AI-training contractor roles. Filter by role, skill, category, or tier (General or Specialist), review matches in an interactive card view, and open an external Hirefeed link to apply. This plugin only searches the catalog; it never submits applications on your behalf.",
+        "developerName": "Joveo, Inc.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read"
+        ],
+        "websiteURL": "https://www.joveo.com/ai-job-search-chatgpt/",
+        "supportURL": "https://www.joveo.com/contact-us/",
+        "privacyPolicyURL": "https://www.joveo.com/privacy-policy/",
+        "termsOfServiceURL": "https://www.joveo.com/terms-of-use/",
+        "defaultPrompt": [
+          "specialist jobs",
+          "research jobs",
+          "software engineer jobs"
+        ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#EF7F48"
+      }
+    }
+  }
+}
